@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Regex Tester</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Regex Tester</h1>
+    <p class="sub">Test, debug, and explore regular expressions in real time</p>
+    <div class="presets">
+      <span
+        style="
+          font-size: 11px;
+          font-weight: 700;
+          color: var(--muted);
+          padding: 5px 0;
+          align-self: center;
+        "
+      >
+        Presets:
+      </span>
+      <button
+        class="preset-btn"
+        onclick="
+          setPreset(
+            '([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+)\\.([a-zA-Z]{2,})',
+            'gi',
+          )
+        "
+      >
+        Email
+      </button>
+      <button
+        class="preset-btn"
+        onclick="
+          setPreset(
+            'https?:\\/\\/[\\w\\-]+(\\.[\\w\\-]+)+[\\/\\w\\-._~:/?#\\[\\]@!$&\'()*+,;=%]*',
+            'gi',
+          )
+        "
+      >
+        URL
+      </button>
+      <button
+        class="preset-btn"
+        onclick="
+          setPreset('\\b\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b', 'g')
+        "
+      >
+        IP Address
+      </button>
+      <button
+        class="preset-btn"
+        onclick="
+          setPreset(
+            '(\\+?\\d{1,3}[\\s-]?)?\\(?\\d{2,4}\\)?[\\s.-]?\\d{3,4}[\\s.-]?\\d{4}',
+            'g',
+          )
+        "
+      >
+        Phone
+      </button>
+      <button
+        class="preset-btn"
+        onclick="setPreset('#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})', 'gi')"
+      >
+        Hex Color
+      </button>
+      <button
+        class="preset-btn"
+        onclick="
+          setPreset(
+            '\\b(?:19|20)\\d{2}[-/](?:0?[1-9]|1[012])[-/](?:0?[1-9]|[12]\\d|3[01])\\b',
+            'g',
+          )
+        "
+      >
+        Date (ISO)
+      </button>
+      <button
+        class="preset-btn"
+        onclick="
+          setPreset(
+            '^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$',
+            'g',
+          )
+        "
+      >
+        Password
+      </button>
+      <button
+        class="preset-btn"
+        onclick="setPreset('(?&lt;!\\w)(\\w+)(?=\\s+\\1\\b)', 'gi')"
+      >
+        Duplicate Words
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-title">Pattern</div>
+      <div class="regex-row">
+        <span class="delim">/</span>
+        <input
+          class="regex-input"
+          id="regexInput"
+          type="text"
+          placeholder="Enter regex pattern..."
+          oninput="test()"
+        />
+        <span class="delim">/</span>
+        <input
+          class="flags-input"
+          id="flagsInput"
+          type="text"
+          value="gi"
+          oninput="test()"
+          maxlength="6"
+        />
+      </div>
+      <div id="regexStatus"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Test String</div>
+      <textarea
+        class="test-textarea"
+        id="testInput"
+        oninput="test()"
+        placeholder="Enter text to test..."
+      >
+        Contact us at hello@example.com or support@company.org
+        Visit https://www.example.com or http://docs.site.io/guide
+        Phone: +55 11 9999-8888 or (11) 3456-7890
+        Colors: #FF5733, #abc, #00ff00
+        Date: 2025-03-27 or 2024/01/15
+      </textarea>
+      <div id="matchCount" class="match-count"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Highlighted Matches</div>
+      <div class="highlight-display" id="highlightDisplay"></div>
+    </div>
+    <div class="card" id="matchesCard" style="display: none">
+      <div class="card-title">Match Details</div>
+      <div class="matches-list" id="matchesList"></div>
+      <div style="margin-top: 10px">
+        <div class="card-title">Capture Groups</div>
+        <div class="groups-list" id="groupsList"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Replace</div>
+      <div class="replace-row">
+        <input
+          class="replace-input"
+          id="replaceInput"
+          type="text"
+          placeholder="Replacement (use $1, $2 for groups)"
+          oninput="doReplace()"
+        />
+        <button class="replace-btn" onclick="doReplace()">Replace</button>
+      </div>
+      <div class="replace-output" id="replaceOutput"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Quick Reference</div>
+      <div class="cheatsheet">
+        <div class="cs-item">
+          <span class="cs-pat">.</span>
+          <span class="cs-desc">Any character except newline</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">\\d</span>
+          <span class="cs-desc">Any digit [0-9]</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">\\w</span>
+          <span class="cs-desc">Word character [a-zA-Z0-9_]</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">\\s</span>
+          <span class="cs-desc">Whitespace character</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">^</span>
+          <span class="cs-desc">Start of string/line</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">$</span>
+          <span class="cs-desc">End of string/line</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">*</span>
+          <span class="cs-desc">0 or more (greedy)</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">+</span>
+          <span class="cs-desc">1 or more (greedy)</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">?</span>
+          <span class="cs-desc">0 or 1, or lazy</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">{n,m}</span>
+          <span class="cs-desc">Between n and m times</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">(abc)</span>
+          <span class="cs-desc">Capture group</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">(?:abc)</span>
+          <span class="cs-desc">Non-capture group</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">[abc]</span>
+          <span class="cs-desc">Character class</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">(?=abc)</span>
+          <span class="cs-desc">Positive lookahead</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">(?&lt;=abc)</span>
+          <span class="cs-desc">Positive lookbehind</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-pat">\\b</span>
+          <span class="cs-desc">Word boundary</span>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
